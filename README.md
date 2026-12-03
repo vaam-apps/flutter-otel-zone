@@ -1,8 +1,8 @@
 # otel_zone
 
 One `Talker`, one OpenTelemetry SDK, and one guarded zone that funnels every
-uncaught error in a Flutter app into both — with a severity floor so a phone
-on a metered connection is not billed for telemetry nobody reads. It is for
+uncaught error in a Flutter app into both. A severity floor keeps a phone on a
+metered connection from being billed for telemetry nobody reads. It is for
 Flutter apps that export logs and traces over OTLP.
 
 ## Install
