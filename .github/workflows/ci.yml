@@ -48,6 +48,39 @@ env:
   FLUTTER_VERSION: "3.48.0-0.4.pre"
 
 jobs:
+  # mise.toml is the local toolchain (docs/development/index.md). Each pin must equal what the
+  # workflows and docs/package.json say, or a laptop analyses under another Dart than CI.
+  mise-pins:
+    name: mise pins match CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare mise.toml with the workflows
+        run: |
+          status=0
+          pin() { sed -nE "s#^(\"$1\"|$1) = \"([^\"]*)\".*#\2#p" mise.toml | head -1; }
+          expect() { # <mise key> <wanted> <source>
+            got=$(pin "$1")
+            if [ "$got" != "$2" ]; then echo "mise.toml: $1 is '${got:-missing}', $3 says '$2'" >&2; status=1; fi
+          }
+          for wf in ci crash-harness; do
+            v=$(sed -nE 's/^ *FLUTTER_VERSION: "?([^" ]+)"?.*/\1/p' ".github/workflows/$wf.yml" | head -1)
+            expect vfox:jdx/vfox-flutter "$v" ".github/workflows/$wf.yml"
+          done
+          for wf in docs pr-title; do
+            v=$(sed -nE "s/^ *node-version: ['\"]?([0-9]+)['\"]?.*/\1/p" ".github/workflows/$wf.yml" | head -1)
+            expect node "$v" ".github/workflows/$wf.yml"
+          done
+          v=$(sed -nE 's/.*"packageManager": "pnpm@([^"]+)".*/\1/p' docs/package.json)
+          expect pnpm "$v" docs/package.json
+          exit "$status"
+
   dart:
     name: analyze and test
     runs-on: ubuntu-latest

@@ -1,0 +1,13 @@
+# The local toolchain: `mise install` installs the tools CI uses, at CI's versions.
+# The `mise-pins` job in .github/workflows/ci.yml fails when a pin here differs from the workflow that
+# names the same tool, so a pin moves with the workflows.
+[tools]
+# ci.yml and crash-harness.yml: FLUTTER_VERSION, a beta build (`channel: main` in flutter-action).
+# mise's default `flutter` backend only knows stable archive names, so this uses the vfox plugin, which
+# resolves the beta archive (download of flutter_macos_arm64_3.48.0-0.4.pre-beta.zip verified
+# 2026-12-03; the full install was not run).
+"vfox:jdx/vfox-flutter" = "3.48.0-0.4.pre"
+# docs.yml and pr-title.yml: `node-version: 26`, so this names the major too.
+node = "26"
+# docs/package.json: `packageManager` (docs.yml reads it through pnpm/action-setup).
+pnpm = "12.14.0"

@@ -4,6 +4,13 @@ How the repository itself is checked. Everything here runs in CI
 ([`.github/workflows/ci.yml`](https://github.com/vaam-apps/flutter-otel-zone/blob/main/.github/workflows/ci.yml))
 on every pull request and push to `main`.
 
+## Toolchain
+
+`mise install` installs Flutter, Node and pnpm at the versions CI uses
+(`mise.toml`). The `mise-pins` job in `ci.yml` fails when a pin differs from
+the workflow that names the tool. Flutter comes from the `vfox` plugin because
+the pinned build is a beta, which mise's default Flutter backend cannot name.
+
 ## Dart
 
 ```bash
