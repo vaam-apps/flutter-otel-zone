@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.3](https://github.com/vaam-apps/flutter-otel-zone/compare/v0.8.2...v0.8.3) (2026-12-03)
+
+
+### Documentation
+
+* plain-language pass on the site's pages ([#71](https://github.com/vaam-apps/flutter-otel-zone/issues/71)) ([b0ccf67](https://github.com/vaam-apps/flutter-otel-zone/commit/b0ccf6720a1e2c15ef9cdeb6666faf5a67746f32))
+* tiny pages, a small arc42 and a short README ([#69](https://github.com/vaam-apps/flutter-otel-zone/issues/69)) ([896d9bc](https://github.com/vaam-apps/flutter-otel-zone/commit/896d9bce690ce66739bca74454c85ae007961931))
+
+
+### Build System
+
+* pin the local toolchain with mise, checked against CI ([#72](https://github.com/vaam-apps/flutter-otel-zone/issues/72)) ([b9fb17b](https://github.com/vaam-apps/flutter-otel-zone/commit/b9fb17bbade85a47313cfd1719e1caf121c378d0))
+
 ## [0.8.2](https://github.com/vaam-apps/flutter-otel-zone/compare/v0.8.1...v0.8.2) (2026-10-21)
 
 
