@@ -83,9 +83,9 @@ are the app's own: wherever its build configuration and device information
 come from. The order is the part that matters:
 
 1. **The `OtelZone` is built at the top level.** Constructing it starts
-   nothing and reaches no network, but its `talker` exists from that moment,
-   so anything logged before `start()` — including `start()`'s own failure —
-   is recorded.
+   nothing and reaches no network. But its `talker` exists from that moment,
+   so it records anything logged before `start()`, including `start()`'s own
+   failure.
 2. **The guarded zone opens**, and `WidgetsFlutterBinding.ensureInitialized()`
    and `runApp` both run inside it.
 3. **`start()` runs** with what only the running device can say: the
@@ -124,9 +124,9 @@ on the one `Talker`. `riverpodObserver()` and `routeObserver()` are the
 OpenTelemetry span observers. Both return `null` when the SDK is not up, which
 is why they are spread null-aware (`?`) rather than listed plainly.
 
-Neither span observer records what the app's data looks like unless asked:
+Neither span observer records what the app's data looks like unless asked.
 `riverpodObserver()` leaves out provider values (`recordValues`), family
-arguments and mutation keys (`recordArguments`), and `routeObserver()` leaves
+arguments and mutation keys (`recordArguments`). `routeObserver()` leaves
 out route arguments (`recordArguments`). See
 [What reaches the collector](/reference/telemetry#spans-from-the-observers).
 
@@ -152,8 +152,8 @@ try {
 }
 ```
 
-`reportError` is the same function the zone's handlers call — it hands the
-error to `talker.handle` — so a caught error and an uncaught one travel the
+`reportError` is the same function the zone's handlers call: it hands the
+error to `talker.handle`. So a caught error and an uncaught one travel the
 same path.
 
 ## Check it is working
@@ -166,8 +166,8 @@ OpenTelemetry: exporting to https://otel.example.com as my-app 1.2.3 build 48 (p
 ```
 
 It grows `, recovered N native crashes` when the previous run died natively,
-`, replayed N spooled batches` when a [spool](/guide/spool) is configured,
-and — when the configured export level was a typo — says what was written and
+and `, replayed N spooled batches` when a [spool](/guide/spool) is configured.
+When the configured export level was a typo, it says what was written and
 what it fell back to. A build that cannot reach its collector logs instead:
 
 ```text

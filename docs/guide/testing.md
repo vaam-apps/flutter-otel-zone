@@ -2,8 +2,8 @@
 
 ## The sink: `RecordingTalkerObserver`
 
-`OTelTalkerObserver` — what the bridge forwards to — cannot be observed at
-all: it resolves `OTel.loggerProvider()` and throws without a live SDK, and
+`OTelTalkerObserver`, what the bridge forwards to, cannot be observed at
+all. It resolves `OTel.loggerProvider()` and throws without a live SDK.
 `OtelBridge` swallows that, so "exported" and "dropped" look identical from
 outside. Pass a recording sink instead, and the floor, the breadcrumbs and the
 start-up summary all become assertable with no SDK and no collector:
