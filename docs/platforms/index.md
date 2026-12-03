@@ -68,7 +68,7 @@ persisted watermark; Dart only ever sees reports that are new to it.
 | `sessionId`       | `String?`              | the app session the death happened in                                    |
 | `attributes`      | `Map<String, String>?` | anything else the platform knows, flattened                              |
 
-`kind` is a string rather than an enum so that an unknown future value from a
+`kind` is a string rather than an enum. So an unknown future value from a
 newer OS arrives intact instead of failing the whole call.
 
 On the Dart side, `NativeCrashSource` is the seam the drain depends on rather

@@ -18,12 +18,12 @@ no line of code for it, and a crash during start-up is still captured.
 
 The library's manifest merges its initializer into androidx.startup's own
 `InitializationProvider` (authority `${applicationId}.androidx-startup`,
-`tools:node="merge"`), because androidx.lifecycle declares the same provider
-and two declarations with different authorities would be a manifest-merger
-error.
+`tools:node="merge"`). It merges because androidx.lifecycle declares the same
+provider. Two declarations with different authorities would be a
+manifest-merger error.
 
 The handler reads `versionName` and `longVersionCode` once at start-up and
-holds them in memory, so it writes them into the report without asking the
+holds them in memory. So it writes them into the report without asking the
 package manager while the process is dying.
 
 ## The OS's own record (API 30+)
@@ -49,9 +49,9 @@ nothing**, and only JVM crashes are captured.
 
 ### One crash, one record
 
-A `REASON_CRASH` exit record and the JVM report for the same crash (same pid,
-timestamps within 30 s) are merged: the JVM report's stack trace, the OS
-record's id and session.
+A `REASON_CRASH` exit record and the JVM report for the same crash are merged.
+The same crash means the same pid and timestamps within 30 s. The merged
+record keeps the JVM report's stack trace, the OS record's id and session.
 
 ## Sessions
 
@@ -63,7 +63,7 @@ ended (`session.id`).
 
 The OS keeps up to 128 bytes per process and hands them back with the exit
 record. It is the only place the crashed build and screen survive a native
-death, so the summary is a compact, length-prefixed format that starts with a
+death. So the summary is a compact, length-prefixed format that starts with a
 marker byte:
 
 ```text
@@ -78,9 +78,9 @@ The session is never dropped. When the rest do not fit, the screen goes
 first, then the version, then the build — each dropped whole, never
 truncated. A summary with a screen starts with `0x02`; one without starts with
 `0x01`, which is byte for byte what 0.6.0 wrote. A summary from before 0.6.0
-(the bare session id) decodes to a session with no version and no build, and a
+(the bare session id) decodes to a session with no version and no build. A
 0.6.0 summary decodes with no screen. A build older than 0.7.0 cannot read a
-`0x02` summary, so the exit record it came from loses its session tag; the
+`0x02` summary, so the exit record it came from loses its session tag. The
 crash itself is still reported.
 
 Nothing is written to disk for the summary.
@@ -99,7 +99,7 @@ Either is omitted when unknown, never filled in with the current build. See
 
 `setCrashScreen` is one call to the OS (`setProcessStateSummary`) per change.
 The OS may refuse it under rapid navigation; the next change tries again. A
-JVM crash gets the screen from memory, written by the handler; a native crash,
+JVM crash gets the screen from memory, written by the handler. A native crash,
 ANR, signal or low-memory kill (API 30+) gets it from the summary. Below API
 30 only JVM crashes carry one. See [Which screen it died on](/guide/crash-screen).
 
