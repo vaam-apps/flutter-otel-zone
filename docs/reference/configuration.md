@@ -44,8 +44,8 @@ that names only `serviceName` and `endpoint` gets that behaviour.
 ### `serviceName`
 
 OpenTelemetry's `service.name`. One name per **service**, not per build
-flavour: two flavours of one app are one service built twice, and splitting
-them here makes them look unrelated to every backend that groups by this key.
+flavour: two flavours of one app are one service built twice. Splitting them
+here makes them look unrelated to every backend that groups by this key.
 Use `deploymentEnvironmentName` to tell them apart instead.
 
 ### `endpoint`
@@ -69,7 +69,7 @@ OpenTelemetry's `deployment.environment.name` — which tier of the service this
 build is, `production` or `development`. Left off the resource entirely when
 `null`. This is the stable semantic convention; the deprecated plain
 `deployment.environment` is not used. It describes the **build's** tier, not
-the backend's, so it usually cannot be derived from an API base URL and is a
+the backend's. So you usually cannot derive it from an API base URL: it is a
 build input of its own.
 
 ## What leaves the device
@@ -86,8 +86,8 @@ See [The export floor](/concepts/export-floor).
 
 How many preceding records ride along with an `error` or `critical` record, as
 one extra record. Twelve, because that is roughly one screen of navigation
-plus the provider transitions around it — the "what was the user doing"
-question an error record cannot answer on its own.
+plus the provider transitions around it. Those answer "what was the user
+doing", which an error record cannot answer on its own.
 
 ### `breadcrumbLineLimit`
 
@@ -107,8 +107,8 @@ scrubbed. A `redact` that throws drops the record or span (fail closed).
 ### `useConsoleLogs`
 
 Whether Talker prints to the console. This gates the **console** and nothing
-else — it is not a second export switch, and reading it as one is how a build
-ships with `useConsoleLogs: kDebugMode` and a wide-open exporter. The wire is
+else: it is not a second export switch. Reading it as one is how a build ships
+with `useConsoleLogs: kDebugMode` and a wide-open exporter. The wire is
 gated by `exportFloor`.
 
 ### `presentFlutterErrors`
@@ -127,7 +127,7 @@ the device — and the native crash drain does not run.
 ### `enableMetrics`
 
 Whether the OTel metrics pipeline is started. **Off, and that is a decision
-rather than an oversight**: the periodic metric reader turns the first
+rather than an oversight.** The periodic metric reader turns the first
 instrument into a 60 s heartbeat for the life of the process. See
 [Metrics are off, on purpose](/concepts/never-blocks#metrics-are-off-on-purpose).
 
@@ -142,8 +142,8 @@ See [The offline spool](/guide/spool) for how these interact.
 
 Where batches are spooled, or `null` for no spooling (a refused batch is
 retried in memory and then dropped). A function returning a `Directory` or a
-`Future` of one, so `path_provider`'s functions are passed as they are;
-`start()` awaits it once, before the SDK is brought up. A provider that throws
+`Future` of one, so you pass `path_provider`'s functions as they are.
+`start()` awaits it once, before it brings up the SDK. A provider that throws
 leaves telemetry off for the process. Prefer a directory the OS does not back
 up, and delete it on sign-out.
 
@@ -238,6 +238,6 @@ from the environment or from `--dart-define`.
 
 Headers are resolved once at `start()` through one factory, so a header cannot
 reach the live path and be missing from the crash path. Header values are
-credentials and are never logged. dartastic splits the variable on `,` and `=`
-and does not URL-decode values as the OTLP specification asks; that is
+credentials and are never logged. dartastic splits the variable on `,` and `=`.
+It does not URL-decode values as the OTLP specification asks; that is
 inherited, not worked around. Entries with an empty name or value are dropped.
