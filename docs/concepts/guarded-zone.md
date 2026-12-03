@@ -15,7 +15,7 @@ guarded zone, with every uncaught-error channel wired to `reportError`.
 ## Four channels, not one
 
 Flutter scatters uncaught errors across four channels. Each has a different
-default — some print, some are silently swallowed — so anything less than all
+default: some print, some are silently swallowed. So anything less than all
 four means a class of crash never reaches the logs.
 
 | Channel                               | What arrives there                                                    | Reported with context   |
@@ -33,11 +33,11 @@ same function an app calls for an error it caught itself.
 A handler installed before `runGuarded` — by a plugin, or by the app — keeps
 running:
 
-- **`FlutterError.onError`** reports the error, then calls
+- **`FlutterError.onError`** reports the error. It then calls
   `FlutterError.presentError` if and only if
   [`presentFlutterErrors`](/reference/configuration#presentfluttererrors) is
-  set (the red screen and the console dump; on by default in debug builds),
-  then calls the previous handler — unless that previous handler _was_
+  set (the red screen and the console dump; on by default in debug builds).
+  Then it calls the previous handler, unless that previous handler _was_
   `presentError`, Flutter's default, which would present it twice.
 - **`PlatformDispatcher.onError`** reports the error, then calls the previous
   handler. A previous handler that throws is swallowed: it must not cost the
@@ -52,9 +52,9 @@ mis-route errors — if `runApp` is later called from a different one. So
 
 ## When the body fails
 
-A throw before `body`, or out of it, is reported by the zone's handler, and
-the future `runGuarded` returns then never completes: an error does not leave
-its error zone. An error the body leaves uncaught is reported, and the body
+The zone's handler reports a throw before `body`, or out of it. The future
+`runGuarded` returns then never completes: an error does not leave its error
+zone. An error the body leaves uncaught is reported, and the body
 carries on.
 
 ## On the web
@@ -66,10 +66,10 @@ app that wrote `kIsWeb ? body() : observability.runGuarded(body)` can drop
 the `kIsWeb` branch once it pins 0.8.1 or later.)
 
 On the web, framework errors and uncaught async errors are reported.
-`Isolate.addErrorListener` is not installed — there are no isolates — and the
-web engine never calls `PlatformDispatcher.onError`: an error escaping one of
-its callbacks goes to the zone the callback was registered from, which inside
-`runGuarded` is this one. See [Web and desktop](/platforms/web-desktop).
+`Isolate.addErrorListener` is not installed, because there are no isolates.
+The web engine never calls `PlatformDispatcher.onError`. An error escaping one
+of its callbacks goes to the zone the callback was registered from, which
+inside `runGuarded` is this one. See [Web and desktop](/platforms/web-desktop).
 
 ## If the isolate listener is unavailable
 
