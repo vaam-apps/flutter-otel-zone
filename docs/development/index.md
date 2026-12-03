@@ -14,15 +14,15 @@ flutter analyze
 flutter test
 ```
 
-CI pins Flutter to an exact build (`FLUTTER_VERSION` in `ci.yml`) — the same
-pin the consuming app's CI carries — so a green run means the package
-analyses under the Dart the app is actually built with.
+CI pins Flutter to an exact build (`FLUTTER_VERSION` in `ci.yml`), the same
+pin the consuming app's CI carries. So a green run means the package analyses
+under the Dart the app is actually built with.
 
 `flutter test` is the whole Dart contract — the floor, the breadcrumbs, the
 redaction, the spool, the crash drain and the start-up summary — and needs no
 device. Several tests talk to a local OTLP collector started in-process
-([`test/support/local-collector.dart`](https://github.com/vaam-apps/flutter-otel-zone/blob/main/test/support/local-collector.dart)),
-and some are in files of their own because a successful `start()` has to be
+([`test/support/local-collector.dart`](https://github.com/vaam-apps/flutter-otel-zone/blob/main/test/support/local-collector.dart)).
+Some are in files of their own because a successful `start()` has to be
 the first one in its isolate.
 
 ## Web
@@ -53,9 +53,9 @@ cd ios/otel_zone/CrashTests && swift test
 
 That covers the Foundation-only half (`Sources/otel_zone/Crash`: the MetricKit
 mapper, the merge rule, the stores). CI's `ios` job then generates the
-example's iOS runner, builds it for the simulator — which compiles the half
-that links Flutter and MetricKit — and checks that the crash harness is in the
-Debug build and absent from Release.
+example's iOS runner and builds it for the simulator, which compiles the half
+that links Flutter and MetricKit. It then checks that the crash harness is in
+the Debug build and absent from Release.
 
 ## Native crash capture
 
@@ -83,10 +83,10 @@ type(optional scope)optional-!: subject
 ```
 
 with `type` one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`,
-`test`, `build`, `ci`, `chore`, `revert`. release-please reads those subjects
-to propose the next release, write the
+`test`, `build`, `ci`, `chore`, `revert`. From those subjects, release-please
+proposes the next release, writes the
 [changelog](https://github.com/vaam-apps/flutter-otel-zone/blob/main/CHANGELOG.md),
-bump `pubspec.yaml` and tag `vX.Y.Z`.
+bumps `pubspec.yaml` and tags `vX.Y.Z`.
 
 ## This site
 

@@ -42,14 +42,14 @@ features:
 
 ## Why it exists
 
-`otel_zone` was extracted from the Vaam Store mobile app, where all of it was
+`otel_zone` was extracted from the Vaam Store mobile app. There, all of it was
 measured against a real collector and a real prepaid network in Cameroon.
 Every default in the package is the value that app ships, and the reasoning
 for each lives in the doc comment next to it.
 
 The number that shaped it: 7,715 records off one set of release builds, and
-**96.5% of them chatter** — one record per provider initialisation, per
-provider state change, per navigation. A cost that scales with how much
+**96.5% of them chatter**. That is one record per provider initialisation,
+per provider state change, per navigation. A cost that scales with how much
 someone _uses the app_, paid on a prepaid metered connection. The
 [export floor](/concepts/export-floor) is the answer, and the rest of the
 package exists so the floor can be trusted.

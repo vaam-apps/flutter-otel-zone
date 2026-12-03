@@ -18,7 +18,7 @@ final OtelZone observability = OtelZone(
 `redact` is a `Redactor`: `String Function(String input)`.
 
 It lives here, at the one point every record crosses, rather than at each call
-site: a rule bolted on per call site is a rule one call site eventually
+site. A rule bolted on per call site is a rule one call site eventually
 misses.
 
 ## One field at a time
@@ -35,28 +35,28 @@ would a string of its own.
 | Span              | each attribute value (each element of a string list), each event and link attribute, the status description, the name |
 | Native crash      | the type, the message, the stack trace, each thread's frames, each platform attribute                                 |
 
-A record kind that renders more than `TalkerData` does (an HTTP logger's
-headers or response body) sends only the title, time, message and stack trace
-when `redact` is set.
+Some record kinds render more than `TalkerData` does, such as an HTTP
+logger's headers or response body. When `redact` is set, such a record sends
+only the title, time, message and stack trace.
 
 It runs **before** truncation and before the record reaches the exporter, so
 nothing unredacted can be persisted or sent.
 
 ## Spans are scrubbed too
 
-Attribute values, the attributes of each span event — which is where a
-recorded exception's message and stack trace are — and of each link, the
-status description, and the span name all go through `redact`. Attribute
+These all go through `redact`: attribute values, the attributes of each span
+event and of each link, the status description, and the span name. A recorded
+exception's message and stack trace are in the span event's attributes. Attribute
 keys, event names and non-text values (ids, times, kind, status code,
 numbers) are the span's schema and are left alone.
 
-To do this the package builds the trace pipeline itself when `redact` is set,
-from the same `OTEL_TRACES_EXPORTER` and `OTEL_EXPORTER_OTLP_*` variables
-dartastic reads (`otlp` over HTTP or gRPC, and `console`); without `redact` it
-is dartastic's own, untouched. `RedactingSpanExporter` is the piece that does
-the scrubbing: a span is already ended by the time anything can see it, so
-the exporter hands its delegate a read-only, scrubbed view rather than
-rewriting the span.
+To do this, the package builds the trace pipeline itself when `redact` is
+set. It reads the same `OTEL_TRACES_EXPORTER` and `OTEL_EXPORTER_OTLP_*`
+variables dartastic reads (`otlp` over HTTP or gRPC, and `console`). Without
+`redact`, the pipeline is dartastic's own, untouched.
+`RedactingSpanExporter` is the piece that does the scrubbing. A span is
+already ended by the time anything can see it. So the exporter hands its
+delegate a read-only, scrubbed view rather than rewriting the span.
 
 Spans do not go through the export floor or the spool.
 
@@ -92,11 +92,11 @@ unredacted, and it never throws into the app:
 - **`talker.history`.** The redacted copy is what goes to the sink; the
   original stays on the device, where it is not a disclosure.
 - **What it cannot know.** `redact` is a pattern match on text. A value shaped
-  like nothing it looks for gets through, which is why the observers record
+  like nothing it looks for gets through. That is why the observers record
   no provider values, family arguments or route arguments to begin with.
 
-The crash attributes are scrubbed like any other:
-`otel_zone.crashed.service.version` and `otel_zone.crashed.app.build_id`
-would be rewritten by a redactor that rewrites version-shaped strings — leave
-them out of its rules — and `otel_zone.crashed.screen` is app text that a
-redactor may empty (which removes the attribute) or rewrite.
+The crash attributes are scrubbed like any other.
+A redactor that rewrites version-shaped strings would rewrite
+`otel_zone.crashed.service.version` and `otel_zone.crashed.app.build_id`, so
+leave them out of its rules. `otel_zone.crashed.screen` is app text. A
+redactor may empty it (which removes the attribute) or rewrite it.

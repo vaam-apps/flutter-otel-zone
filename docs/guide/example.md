@@ -6,9 +6,9 @@ This page walks through it.
 
 ## Run it
 
-The repository carries the example's platform code that matters —
-`MainActivity`, `AppDelegate`, the crash harness, `Debug.xcconfig` — but not
-the generated scaffolding (the Gradle wrapper, the iOS runner project).
+The repository carries the example's platform code that matters:
+`MainActivity`, `AppDelegate`, the crash harness, `Debug.xcconfig`. It does
+not carry the generated scaffolding (the Gradle wrapper, the iOS runner project).
 Generate it first, as the README and CI do:
 
 ```bash
@@ -50,15 +50,15 @@ final OtelZone observability = OtelZone(
   resource. One `serviceName` per service, not per flavour; the environment
   is what tells flavours apart.
 - **The spool** is on. A recovered native crash is acknowledged once it is on
-  disk there and delivered from there, so it survives the app being killed or
+  disk there, and delivered from there. So it survives the app being killed or
   relaunched before the collector answers. The example uses the temp
-  directory only to stay free of `path_provider`; a real app passes
+  directory only to stay free of `path_provider`. A real app passes
   `getApplicationSupportDirectory` (or better, a non-backed-up directory —
   see [Where the spool lives](/guide/spool#where-the-spool-lives)).
 - **The floor** is read from somewhere untyped, which is exactly what
-  `ExportFloor.parse` is for: `--dart-define=OTEL_LOG_EXPORT_LEVEL=loud`
-  falls back to `warning` and says so in the start-up line, rather than
-  quietly changing what the build sends.
+  `ExportFloor.parse` is for. `--dart-define=OTEL_LOG_EXPORT_LEVEL=loud`
+  falls back to `warning` and says so in the start-up line. It does not
+  quietly change what the build sends.
 
 ## 2. The zone, the binding, the screen
 
@@ -75,8 +75,8 @@ arrives from another one.
 
 `setCrashScreen('/home')` comes next. A real app calls it on every
 navigation, with the route pattern. It needs the binding (the platform
-channel throws without one) but not the SDK, so it is safe before `start()`
-— and it comes first here so that a slow start cannot let the crash harness's
+channel throws without one) but not the SDK, so it is safe before `start()`.
+It comes first here so that a slow start cannot let the crash harness's
 crash beat it. See [Which screen it died on](/guide/crash-screen).
 
 ## 3. `start()`
@@ -142,8 +142,8 @@ MaterialApp(
 ## The integration test
 
 [`example/integration_test/crash-channel_test.dart`](https://github.com/vaam-apps/flutter-otel-zone/blob/main/example/integration_test/crash-channel_test.dart)
-proves the half of the harness a process can outlive: the crash channel is
-registered, and refuses an unknown kind with a `PlatformException` whose code
+proves the half of the harness a process can outlive. The crash channel is
+registered. It refuses an unknown kind with a `PlatformException` whose code
 is `unknown-kind`. It never sends a valid kind — that would kill the test
 process.
 

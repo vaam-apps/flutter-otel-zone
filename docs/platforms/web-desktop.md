@@ -9,27 +9,27 @@ a target". The Dart half works on both.
 Since otel_zone 0.8.1 `runGuarded` runs on the web, so wrap `main()` the same
 way on every platform.
 
-Before 0.8.1 it never ran its body there and the page stayed blank: it opened
-a `ReceivePort`, Dart's web runtime throws `UnsupportedError` for that, and
-the zone's own handler took the error. An app that wrote
+Before 0.8.1 it never ran its body there and the page stayed blank. It opened
+a `ReceivePort`, and Dart's web runtime throws `UnsupportedError` for that.
+The zone's own handler took the error. An app that wrote
 `kIsWeb ? body() : observability.runGuarded(body)` drops the `kIsWeb` branch
 once it pins 0.8.1 or later.
 
 ### What is reported
 
 Framework errors and uncaught async errors. `Isolate.addErrorListener` is not
-installed, and the web engine never calls `PlatformDispatcher.onError`: an
+installed, and the web engine never calls `PlatformDispatcher.onError`. An
 error escaping one of its callbacks goes to the zone the callback was
 registered from, which inside `runGuarded` is this one.
 
 ### Flushing a tab
 
 Since 0.8.1 the queued records are also flushed when the tab is hidden —
-switching to another tab, minimising the window, or closing it. (They already
-were when the host page removes the app's last view.) The web engine never
-reports `paused`, so `hidden` is the state that does it. A flush still in
-flight when the page unloads can be cut short by the browser, so records sent
-as a tab closes are best effort.
+switching to another tab, minimising the window, or closing it. They already
+were when the host page removes the app's last view. The web engine never
+reports `paused`, so `hidden` is the state that does it. The browser can cut
+short a flush still in flight when the page unloads. So records sent as a tab
+closes are best effort.
 
 ### What does nothing
 

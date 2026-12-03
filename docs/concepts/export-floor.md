@@ -1,9 +1,9 @@
 # The export floor
 
 Everything is recorded locally. Only records at or above
-`OtelZoneConfig.exportFloor` are exported, plus — for an `error` or
-`critical` record only — one extra record carrying the trail of records that
-came before it.
+`OtelZoneConfig.exportFloor` are exported. An `error` or `critical` record
+also exports one extra record, which carries the trail of records that came
+before it.
 
 ## Why a floor at all
 
@@ -20,18 +20,18 @@ set of release builds of a Flutter app wired this way:
 
 That is 5,793 debug and 1,656 info against 266 errors — **96.5% chatter**:
 one record per provider initialisation, one per provider state change, one
-per navigation. It scales with how much someone _uses the app_, which is the
-worst shape a cost can have on a metered prepaid connection: the more someone
+per navigation. It scales with how much someone _uses the app_. On a metered
+prepaid connection, that is the worst shape a cost can have. The more someone
 does, the more they pay to tell you they did.
 
 ## Why not drop the observers in release
 
 Because the breadcrumbs are the point. An `[exception]` record with no
-preceding route or provider transitions is a stack trace with no story, and
-the route log is exactly what answers "which screen was this, and what had
-just changed". So the observers stay attached in every build, every record
-still lands in `talker.history` where it costs nothing, and the context rides
-along with a fault instead of going one record at a time.
+preceding route or provider transitions is a stack trace with no story. The
+route log is exactly what answers "which screen was this, and what had just
+changed". So the observers stay attached in every build. Every record still
+lands in `talker.history`, where it costs nothing. The context rides along
+with a fault instead of going one record at a time.
 
 ## What actually goes
 
@@ -40,9 +40,9 @@ For each record:
 
 1. **Below the floor?** It stops there. It is still in `talker.history`.
 2. **An `error` or `critical`?** First, one extra record titled
-   `breadcrumbs`, at the fault's own level, whose body is the last
+   `breadcrumbs`, at the fault's own level. Its body is the last
    [`breadcrumbCount`](/reference/configuration#breadcrumbcount) records that
-   came before it — one line each, `time [title] message`, each cut at
+   came before it. Each takes one line, `time [title] message`, cut at
    [`breadcrumbLineLimit`](/reference/configuration#breadcrumblinelimit)
    characters. The fault itself is not in its own trail: `Talker` calls its
    observer before it writes history.
@@ -55,9 +55,9 @@ A `warning` gets no trail. It is an expected state — offline, a rejection the
 server explained, a declined permission prompt — and nobody opens a stack
 trace for it.
 
-At a floor of `debug` or lower there is no trail either: every record a trail
-could be built from is already on the wire, and the trail would be a second
-copy of it.
+At a floor of `debug` or lower there is no trail either. Every record a trail
+could be built from is already on the wire. The trail would be a second copy
+of it.
 
 A record with no level is treated as `info`, matching what
 `OTelTalkerObserver` would have stamped on it.
@@ -71,9 +71,9 @@ export everything. `ExportFloor.priorityOf` uses Talker's own
 
 ## Choosing the floor: `ExportFloor`
 
-A build's floor is almost always read from somewhere untyped — a
-`--dart-define`, an `.env` key compiled in, a remote value — and a typo there
-must not quietly change what the build sends. So the floor is a type, not a
+A build's floor is almost always read from somewhere untyped: a
+`--dart-define`, an `.env` key compiled in, a remote value. A typo there must
+not quietly change what the build sends. So the floor is a type, not a
 bare `LogLevel`:
 
 ```dart
@@ -95,16 +95,17 @@ OpenTelemetry: exporting to … as my-app 1.2.3, records at warning and above �
 
 The direction of the fallback is deliberate. A misconfigured build that
 defaults to _loud_ bills its users for the mistake, on whatever connection
-they are paying for; one that defaults to quiet loses debug breadcrumbs from
-the wire and keeps every fault — the cheaper way to be wrong.
+they are paying for. One that defaults to quiet loses debug breadcrumbs from
+the wire and keeps every fault. That is the cheaper way to be wrong.
 
 `parse` takes an optional `fallback:` for a build that wants another one.
 
 ## The start-up line survives its own floor
 
 `start()` logs its summary at `warning`, not `info`. It is the one record that
-has to survive its own subject: at the shipped `warning` floor an `info` line
-would be withheld, and a build would be unable to tell you why it is quiet.
+has to survive its own subject. At the shipped `warning` floor, the floor would
+withhold an `info` line. A build would then be unable to tell you why it is
+quiet.
 
 ## The readiness guard
 

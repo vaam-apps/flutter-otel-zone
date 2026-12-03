@@ -2,16 +2,16 @@
 
 Native capture is the operating system's behaviour, not this package's, so it
 is proven by dying on purpose. `example/` carries a **debug-only** way to do
-that, and host scripts in `tool/` crash it, relaunch it and read what the
-drain sent — off the wire, not from a marker the app prints about itself.
+that. Host scripts in `tool/` crash it, relaunch it and read what the drain
+sent. They read it off the wire, not from a marker the app prints about itself.
 
 ## Two doors to the same code
 
-- **A method channel**, `otel_zone_example/crash`, takes `crash(kind)` and
-  backs a small "Crash harness" panel in the example's debug UI — there so a
-  person can verify on a real device with no tooling attached.
-- **A launch request** — an `otel_crash` intent extra on Android, an
-  `-otel_crash` launch argument on iOS — lets a host script trigger a death
+- **A method channel**, `otel_zone_example/crash`, takes `crash(kind)`. It
+  backs a small "Crash harness" panel in the example's debug UI. The panel lets
+  a person verify on a real device with no tooling attached.
+- **A launch request** is an `otel_crash` intent extra on Android and an
+  `-otel_crash` launch argument on iOS. It lets a host script trigger a death
   from outside a process that is about to stop answering.
 
 | Platform | Kind          | What happens                                    |
@@ -25,14 +25,14 @@ drain sent — off the wire, not from a marker the app prints about itself.
 ### Debug only, and proved absent from release
 
 Android keeps the real `CrashHarness` in `src/debug` and a refusing stand-in
-in `src/release` and `src/profile`, so `MainActivity` is identical in every
-build type and a release APK contains neither the channel name nor the crash
-code. iOS wraps it in `#if DEBUG`; Flutter's Xcode template does not define
+in `src/release` and `src/profile`. So `MainActivity` is identical in every
+build type, and a release APK contains neither the channel name nor the crash
+code. On iOS, `#if DEBUG` wraps it. Flutter's Xcode template does not define
 `DEBUG` for the Runner target, so `example/ios/Flutter/Debug.xcconfig` does.
 The Dart side returns `false` without touching the channel outside
-`kDebugMode`. (Dart's AOT snapshot still carries the channel-name string; with
-no native handler it is inert.) `--release-refusal` (Android) and CI's `ios`
-job check this rather than assume it.
+`kDebugMode`. Dart's AOT snapshot still carries the channel-name string, but
+with no native handler it is inert. `--release-refusal` (Android) and CI's
+`ios` job check this rather than assume it.
 
 ## Android: host-driven, on an emulator
 
@@ -43,7 +43,7 @@ the host. For each kind, from a fresh install,
 1. launches the app and waits for `start()` to finish;
 2. asks for the crash with `adb shell am start --es otel_crash <kind>`;
 3. waits for the process to be gone **and for the OS to have filed its exit
-   record** (the process being gone is not the OS knowing);
+   record**. A gone process does not mean the OS knows;
 4. relaunches, and requires **exactly one** FATAL record of that kind to have
    reached its own OTLP receiver;
 5. relaunches again, and requires none.
@@ -77,39 +77,39 @@ sets.
 
 **Settling, not first line.** Android relaunches an activity in the same
 process, on its own, whenever an asset path or the package's application info
-changes — routine in the first seconds after an install or a boot — and the
-second engine runs `start()` again. So the assertion is on everything that
-reached the receiver over the launch, and the start-up line's "recovered N" is
-required to say exactly one only when the activity was not relaunched.
+changes. That is routine in the first seconds after an install or a boot. The
+second engine then runs `start()` again. So the assertion is on everything
+that reached the receiver over the launch. The start-up line's "recovered N"
+must say exactly one only when the activity was not relaunched.
 
 **`--relaunch-after`** provokes that relaunch on purpose. It is how the
-duplicate the spool's journal guards against was found (a relaunch landing
-between the spool and the acknowledgement made one crash arrive twice) and how
-it stays fixed. The window is tens of milliseconds wide and moves with the
+duplicate the spool's journal guards against was found, and how it stays
+fixed. A relaunch landing between the spool and the acknowledgement made one
+crash arrive twice. The window is tens of milliseconds wide and moves with the
 machine, so sweep it rather than trust one value.
 
 **A fresh install includes the OS having forgotten the last one.**
 `adb uninstall` returns before the activity manager has dropped the
-uninstalled package's exit records, and it drops them by package _name_ — so a
-slow drop can take the new install's record with it. The harness dumps the
-exit history before uninstalling and, after, waits (every half second, at most
-two minutes) until the dump lists no record and the OS has written its history
-since. It prints `previous install left the exit history after <ms> ms`. That
+uninstalled package's exit records. The activity manager drops them by package
+_name_, so a slow drop can take the new install's record with it. The harness
+dumps the exit history before uninstalling. After, it waits (every half
+second, at most two minutes) until the dump lists no record and the OS has
+written its history since. It prints `previous install left the exit history after <ms> ms`. That
 wait is on the OS's own state, not a retry, and no assertion is relaxed by it.
 
-**The ANR needs two things a bare block does not give.** An ANR is declared
-only when something is _waiting_ on the blocked main thread, so the script
-sends a tap 1.5 s after asking for the block; the OS declares the ANR 5 s
-after the tap. And the OS shows an "isn't responding" dialog and keeps the
-process alive until someone taps "Close app", so for `anr` the script sets
-`hide_error_dialogs` — making the OS kill the process itself, recorded as
-`REASON_ANR` — and restores the previous value afterwards.
+**The ANR needs two things a bare block does not give.** The OS declares an ANR
+only when something is _waiting_ on the blocked main thread. So the script
+sends a tap 1.5 s after asking for the block, and the OS declares the ANR 5 s
+after the tap. The OS also shows an "isn't responding" dialog and keeps the
+process alive until someone taps "Close app". So for `anr` the script sets
+`hide_error_dialogs`, and the OS kills the process itself, recorded as
+`REASON_ANR`. The script restores the previous value afterwards.
 
 ### An update over a crash
 
-`--upgrade-apk` adds the case the crashed-build attributes exist for: after
-the crash, a second build is installed **over** the first without clearing its
-data, and the record must then name the old build in `otel_zone.crashed.*` and
+`--upgrade-apk` adds the case the crashed-build attributes exist for. After
+the crash, it installs a second build **over** the first without clearing its
+data. The record must then name the old build in `otel_zone.crashed.*` and
 the new one in its resource. The example reads its `service.version` and
 `build_id` from `--dart-define=APP_VERSION` and `APP_BUILD`:
 
@@ -128,8 +128,8 @@ cd .. && dart run tool/android-crash-harness.dart --no-build --kinds jvm,native 
 
 - [`tool/otlp-log-sink.dart`](https://github.com/vaam-apps/flutter-otel-zone/blob/main/tool/otlp-log-sink.dart)
   — a throwaway OTLP/HTTP log receiver that decodes protobuf (or JSON) by
-  hand, importing no SDK types, so the receiver shares no code with the sender
-  it checks. Unit-tested against the SDK's own encoder.
+  hand. It imports no SDK types, so the receiver shares no code with the
+  sender it checks. Unit-tested against the SDK's own encoder.
 - [`tool/exit-info.dart`](https://github.com/vaam-apps/flutter-otel-zone/blob/main/tool/exit-info.dart)
   — what the harness reads out of `dumpsys activity exit-info`, unit-tested
   against dumps captured from the CI emulators.
@@ -166,8 +166,8 @@ Not run in CI; a real-device farm is out of scope.
    reason and its throw-site stack.
 3. **MetricKit**: with the app running, choose Xcode's
    **Debug > Simulate MetricKit Payloads**. The subscriber writes the payload
-   on arrival; stop and relaunch, and the drain reports the sample crash and
-   hang diagnostics (`signal`/`nsexception` and `hang`), once each; a further
+   on arrival. Stop and relaunch: the drain reports the sample crash and hang
+   diagnostics (`signal`/`nsexception` and `hang`), once each. A further
    launch reports none.
 4. **A real signal**: tap "Crash: signal", relaunch, and wait. iOS delivers
    the real diagnostic up to a day later, on a later launch.

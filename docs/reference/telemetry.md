@@ -28,14 +28,18 @@ Every record at or above the [export floor](/concepts/export-floor), through
   with `, recovered N native crashes`, `, replayed N spooled batches` and an
   unrecognised-floor note when they apply.
 - **A breadcrumb record** before each `error` or `critical` record (when the
-  floor is above `debug`): title `breadcrumbs`, the fault's level, and a body
-  of up to `breadcrumbCount` lines, `time [title] message`, each cut at
-  `breadcrumbLineLimit`.
-- **Warnings the package itself logs**: a failed `start()`, a spool file
-  dropped after `spoolMaxAttempts`, an oversized batch, a crash report evicted
-  from the spool, the first span a throwing `redact` dropped, the crash screen
-  not reaching the platform, a failed platform read. Each is one `warning`
-  on the talker, so at the default floor each is exported too.
+  floor is above `debug`). Its title is `breadcrumbs` and its level the
+  fault's. Its body holds up to `breadcrumbCount` lines, `time [title] message`,
+  each cut at `breadcrumbLineLimit`.
+- **Warnings the package itself logs**. Each is one `warning` on the talker,
+  so at the default floor each is exported too:
+  - a failed `start()`;
+  - a spool file dropped after `spoolMaxAttempts`;
+  - an oversized batch;
+  - a crash report evicted from the spool;
+  - the first span a throwing `redact` dropped;
+  - the crash screen not reaching the platform;
+  - a failed platform read.
 
 ## Native crash records
 
@@ -80,8 +84,8 @@ export floor and the spool.
 
 Each provider event is a span carrying the provider's name, runtime type,
 family and the value's runtime type. A failed provider adds the error's
-message and stack trace as an exception event and as the status description
-— so those spans are not free of app text, and `redact` scrubs them.
+message and stack trace as an exception event and as the status description.
+So those spans are not free of app text, and `redact` scrubs them.
 
 What they leave out by default:
 

@@ -35,14 +35,14 @@
                                                            OTLP collector
 ```
 
-Spans take a separate path: the Riverpod and navigation observers (and any
-instrumentation the app writes) go through the OpenTelemetry SDK's trace
-pipeline, scrubbed by `redact` when one is set. Spans do not go through the
-export floor or the spool.
+Spans take a separate path. Spans from the Riverpod and navigation observers
+(and any instrumentation the app writes) go through the OpenTelemetry SDK's
+trace pipeline. `redact` scrubs them when one is set. Spans do not go through
+the export floor or the spool.
 
-Native crashes from the previous run take a third: `start()` drains them from
-the platform and emits them as `FATAL` log records straight onto the export
-path. They do not go through `Talker` and are not gated by the floor — see
+Native crashes from the previous run take a third path. `start()` drains them
+from the platform and emits them as `FATAL` log records straight onto the
+export path. They do not go through `Talker` and are not gated by the floor — see
 [Native crashes](/guide/native-crashes).
 
 ## The sink
@@ -66,10 +66,10 @@ only one in the package:
 
 - **What is compiled in** lives in [`OtelZoneConfig`](/reference/configuration):
   the service name, the endpoint, the floor, the redactor, the spool.
-- **What has to be read off the running device** — the installed artifact's
-  version and build, the phone's model, the OS — is an argument to
-  [`start()`](/reference/configuration#start-arguments), because none of it
-  can be known until the Flutter binding exists.
+- **What has to be read off the running device** is an argument to
+  [`start()`](/reference/configuration#start-arguments): the installed
+  artifact's version and build, the phone's model, the OS. None of it can be
+  known until the Flutter binding exists.
 
 ## Where the defaults come from
 

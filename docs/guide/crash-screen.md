@@ -15,8 +15,8 @@ the value last recorded, once normalised.
 
 ::: tip With fespalier
 With fespalier 0.19.0 or later, `FespalierOtel(onScreen: observability.setCrashScreen)`
-makes that call for every navigation. fespalier makes it when the navigation
-commits, before the new page's `initState` and first `build`, so a crash while
+makes that call for every navigation. The call comes when the navigation
+commits, before the new page's `initState` and first `build`. So a crash while
 that page opens names that page.
 :::
 
@@ -29,11 +29,11 @@ logged. The value is process-wide, and the last call wins.
 
 ## Limits
 
-A screen is trimmed, then kept if it is at most 64 UTF-8 bytes
+A screen is trimmed first. It is kept if it is at most 64 UTF-8 bytes
 (`maxCrashScreenBytes`) and holds no control character (U+0000 to U+001F,
-U+007F to U+009F). Anything else — and `null`, an empty or a blank string — is
-`null`: it clears the previous value, and it is never cut to fit, because a
-cut route is a wrong route. `normalizeCrashScreen` is that rule, exported.
+U+007F to U+009F). Anything else is `null`, and so are `null`, an empty and a
+blank string. A `null` clears the previous value. A screen is never cut to
+fit, because a cut route is a wrong route. `normalizeCrashScreen` is that rule, exported.
 
 ## Where each record gets its screen
 
@@ -53,7 +53,7 @@ with the screen the app shows now.
 | merged records                                    | the handler's value wins                                |
 
 **ANR, hang and background.** An Android ANR carries the last screen the
-platform received: the frozen main thread cannot navigate, so that is the
+platform received. The frozen main thread cannot navigate, so that is the
 screen the app was on when it froze. An iOS hang never carries a screen: the
 process lived on, and the run's last screen is not the screen during the hang.
 On Android, a kill in the background — by a signal or by the low-memory
@@ -66,10 +66,10 @@ per-run files and pid matching on iOS — are on the
 
 ## Cost
 
-`setCrashScreen` never throws and needs no SDK. It keeps the value in memory,
-and when the value changed it sends one message to the platform, on a serial
-background task queue, so the platform thread only dispatches it. At most one
-message is in flight: a change made while one is out is sent once it lands,
+`setCrashScreen` never throws and needs no SDK. It keeps the value in memory.
+When the value changed, it sends one message to the platform, on a serial
+background task queue. The platform thread only dispatches it. At most one
+message is in flight. A change made while one is out is sent once it lands,
 and only the latest value is sent. On Android a change is one call to the OS
 (`setProcessStateSummary`), which the OS may refuse under rapid navigation;
 the next change tries again. On iOS it is one small atomic write to the run's
@@ -96,9 +96,12 @@ rewritten.
 
 The Dart tests run anywhere, and the Android and iOS tests and the crash
 harness run in CI on each pull request. Per the README, nothing has yet seen
-the screen on a phone: a native crash, an ANR and a background low-memory kill
-at API 30 to 36; the refusals of `setProcessStateSummary` under rapid
-navigation; an `NSException` on a simulator and on a device; a MetricKit crash
-matched by its pid up to a day later, and whether 64 files and seven days are
-enough; the iOS 26 and 27 payloads still carrying `pid`; and an iOS build
-before 17, which has no screen at all.
+the screen on a phone in these cases:
+
+- a native crash, an ANR and a background low-memory kill at API 30 to 36;
+- the refusals of `setProcessStateSummary` under rapid navigation;
+- an `NSException` on a simulator and on a device;
+- a MetricKit crash matched by its pid up to a day later, and whether 64 files
+  and seven days are enough;
+- the iOS 26 and 27 payloads still carrying `pid`;
+- an iOS build before 17, which has no screen at all.
